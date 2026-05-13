@@ -15,6 +15,7 @@ export default async function ListingsPage() {
         .from('listings')
         .select('id, title, description, current_price, image_urls, end_time, status, created_at')
         .eq('status', 'active')
+        .gt('end_time', new Date().toISOString())
         .order('end_time', { ascending: true });
 
     const listingsData = (listings || []) as Array<{
@@ -60,7 +61,7 @@ export default async function ListingsPage() {
                     </Card>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {listingsData.map((listing) => (
+                        {listingsData.filter(listing => new Date(listing.end_time) > new Date()).map((listing) => (
                             <Link key={listing.id} href={`/listings/${listing.id}`}>
                                 <Card className="overflow-hidden hover:shadow-2xl transition-all duration-300 group cursor-pointer h-full flex flex-col border-2 hover:border-primary/50">
                                     {listing.image_urls && listing.image_urls.length > 0 && (
@@ -85,15 +86,15 @@ export default async function ListingsPage() {
                                         <div className="space-y-3">
                                             <div className="flex items-baseline justify-between">
                                                 <div>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+                                                    <p className="text-xs text-white uppercase tracking-wide mb-1">
                                                         Current Bid
                                                     </p>
-                                                    <p className="text-3xl font-bold text-primary">
+                                                    <p className="text-2xl font-bold text-primary">
                                                         {formatCurrency(listing.current_price)}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 pt-2 border-t">
+                                            <div className="flex items-center gap-2 text-sm text-white pt-4 border-t">
                                                 <Clock className="h-4 w-4" />
                                                 <span className="font-medium">
                                                     Ends {formatDistanceToNow(new Date(listing.end_time), { addSuffix: true })}

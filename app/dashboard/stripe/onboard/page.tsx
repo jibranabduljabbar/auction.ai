@@ -57,7 +57,7 @@ export default function StripeOnboardPage() {
 
                     <div className="space-y-2">
                         <h3 className="font-semibold">Why do I need to set up Stripe?</h3>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-white">
                             To receive payments from your auction sales, you need to connect a Stripe account.
                             This allows us to securely transfer funds to your bank account.
                         </p>
@@ -65,7 +65,7 @@ export default function StripeOnboardPage() {
 
                     <div className="space-y-2">
                         <h3 className="font-semibold">What information will I need?</h3>
-                        <ul className="text-sm text-gray-600 list-disc list-inside space-y-1">
+                        <ul className="text-sm text-white list-disc list-inside space-y-1">
                             <li>Business or personal information</li>
                             <li>Bank account details for payouts</li>
                             <li>Tax identification information</li>
@@ -77,6 +77,7 @@ export default function StripeOnboardPage() {
                         disabled={loading}
                         className="w-full"
                         size="lg"
+                        variant='outline'
                     >
                         {loading ? (
                             <>

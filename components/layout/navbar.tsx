@@ -126,7 +126,7 @@ export function Navbar() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={handleSignOut}
-                                    className="font-medium text-base px-4 h-11 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-all"
+                                    className="font-medium cursor-pointer text-base px-4 h-11 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-all"
                                 >
                                     <LogOut className="h-4 w-4" />
                                 </Button>

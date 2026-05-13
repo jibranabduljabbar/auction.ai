@@ -81,7 +81,7 @@ export function LiveAuction({ listingId, initialEndTime }: LiveAuctionProps) {
                         <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Current Bid</p>
                         <p className="text-3xl font-bold text-primary">{formatCurrency(currentPrice)}</p>
                     </div>
-                    <div className="p-4 bg-primary/10 rounded-lg">
+                    <div className="bg-primary/10 rounded-lg">
                         <div className="flex items-center gap-2 mb-1">
                             <Clock className="h-4 w-4 text-primary" />
                             <p className="text-sm text-gray-600 dark:text-gray-400">Time Remaining</p>

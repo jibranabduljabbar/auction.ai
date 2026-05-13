@@ -13,6 +13,7 @@ export default async function HomePage() {
     .from('listings')
     .select('id, title, current_price, image_urls, end_time, status')
     .eq('status', 'active')
+    .gt('end_time', new Date().toISOString())
     .order('end_time', { ascending: true })
     .limit(6);
 
@@ -133,7 +134,7 @@ export default async function HomePage() {
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {listingsData.map((listing) => (
+              {listingsData.filter(listing => new Date(listing.end_time) > new Date()).map((listing) => (
                 <Link key={listing.id} href={`/listings/${listing.id}`}>
                   <Card className="overflow-hidden hover:shadow-2xl transition-all duration-300 group cursor-pointer h-full flex flex-col">
                     {listing.image_urls && listing.image_urls.length > 0 && (

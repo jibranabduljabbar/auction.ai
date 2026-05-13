@@ -145,7 +145,7 @@ export default async function DashboardPage() {
                             <CardTitle>Seller Tools</CardTitle>
                             <CardDescription>Manage your listings and sales</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-2">
+                        <CardContent className="space-y-2 flex flex-col">
                             <Link href="/listings/create">
                                 <Button className="w-full" variant="outline">
                                     Create New Listing

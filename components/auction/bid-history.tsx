@@ -63,9 +63,9 @@ export function BidHistory({ listingId }: BidHistoryProps) {
                 </CardHeader>
                 <CardContent>
                     <div className="text-center py-8">
-                        <Gavel className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <p className="text-gray-600 dark:text-gray-400 font-medium">No bids yet</p>
-                        <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">Be the first to bid!</p>
+                        <Gavel className="h-12 w-12 text-white mx-auto mb-4" />
+                        <p className="text-white font-medium">No bids yet</p>
+                        <p className="text-sm text-white mt-2">Be the first to bid!</p>
                     </div>
                 </CardContent>
             </Card>
@@ -103,23 +103,23 @@ export function BidHistory({ listingId }: BidHistoryProps) {
                                             }`}>
                                             {formatCurrency(bid.amount)}
                                         </p>
-                                        <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
-                                            <User className="h-3 w-3" />
-                                            <span>{bid.bidder?.full_name || bid.bidder?.email || 'Anonymous'}</span>
+                                        <div className="flex flex-col items-start gap-1">
+                                            <div className="flex items-center gap-1 text-sm text-white">
+                                                <User className="h-3 w-3 text-white" />
+                                                <span>{bid.bidder?.full_name || bid.bidder?.email || 'Anonymous'}</span>
+                                            </div>
+                                            <div className="flex items-center gap-1 text-sm text-white">
+                                                <Clock className="h-3 w-3 text-white" />
+                                                <span>{format(new Date(bid.created_at), 'MMM d, h:mm a')}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                                 {bid.is_winning && (
-                                    <span className="inline-flex items-center px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-semibold">
+                                    <span className="inline-flex items-center rounded-md bg-primary/10 text-primary text-xs font-semibold">
                                         Winning Bid
                                     </span>
                                 )}
-                            </div>
-                            <div className="text-right">
-                                <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                                    <Clock className="h-3 w-3" />
-                                    <span>{format(new Date(bid.created_at), 'MMM d, h:mm a')}</span>
-                                </div>
                             </div>
                         </div>
                     ))}

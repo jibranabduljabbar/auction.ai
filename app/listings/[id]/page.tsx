@@ -13,26 +13,35 @@ export const dynamic = 'force-dynamic';
 export default async function ListingDetailPage({
     params,
 }: {
-    params: { id: string };
+    params: Promise<{ id: string }>;
 }) {
+    const { id } = await params;
     const supabase = await createClient();
 
-    const { data: listing } = await supabase
+    const { data: listing, error: listingError } = await supabase
         .from('listings')
         .select(`
       *,
       seller:profiles!listings_seller_id_fkey(full_name, email),
       winner:profiles!listings_winner_id_fkey(full_name, email)
     `)
-        .eq('id', params.id)
-        .single();
+        .eq('id', id)
+        .maybeSingle();
+
+    if (listingError) {
+        console.error('Listing fetch error:', listingError);
+        notFound();
+    }
 
     if (!listing) {
         notFound();
     }
 
     const listingData = listing as any;
-    const isActive = listingData.status === 'active' && new Date(listingData.end_time) > new Date();
+    const now = new Date();
+    const endTime = new Date(listingData.end_time);
+    const isActive = listingData.status === 'active' && endTime > now;
+    const isActiveListing = listingData.status === 'active' && endTime > now;
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
@@ -81,13 +90,13 @@ export default async function ListingDetailPage({
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 <div>
-                                    <h3 className="font-semibold text-lg mb-3">Description</h3>
+                                    <h3 className="font-semibold text-lg mb-1">Description</h3>
                                     <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
                                         {listingData.description}
                                     </p>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-6 pt-6 border-t">
+                                <div className="grid md:grid-cols-2 grid-cols-1 gap-6 pt-6 border-t">
                                     <div>
                                         <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Condition</p>
                                         <p className="font-semibold capitalize text-lg">{listingData.condition}</p>
@@ -95,7 +104,7 @@ export default async function ListingDetailPage({
                                     <div>
                                         <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Seller</p>
                                         <div className="flex items-center gap-2">
-                                            <User className="h-4 w-4 text-gray-500" />
+                                            <User className="h-4 w-4 text-white" />
                                             <p className="font-semibold text-lg">
                                                 {(listingData.seller as any)?.full_name || (listingData.seller as any)?.email || 'Unknown'}
                                             </p>
@@ -117,13 +126,13 @@ export default async function ListingDetailPage({
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-5xl font-bold text-primary mb-6">
+                                <div className="text-2xl font-bold text-white mb-6">
                                     {formatCurrency(listingData.current_price)}
                                 </div>
                                 {listingData.status === 'active' && (
                                     <div className="space-y-3 text-sm pt-4 border-t">
                                         <div className="flex justify-between">
-                                            <span className="text-gray-600 dark:text-gray-400">Starting Price</span>
+                                            <span className="text-white">Starting Price</span>
                                             <span className="font-semibold">{formatCurrency(listingData.starting_price)}</span>
                                         </div>
                                         {listingData.reserve_price && (
@@ -139,7 +148,7 @@ export default async function ListingDetailPage({
 
                         <Card className="border-2">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2">
+                                <CardTitle className="flex items-center mb-0 gap-2">
                                     <Clock className="h-5 w-5" />
                                     Auction Status
                                 </CardTitle>
@@ -153,7 +162,7 @@ export default async function ListingDetailPage({
                                                 {format(new Date(listingData.end_time), 'MMM d, yyyy h:mm a')}
                                             </p>
                                         </div>
-                                        <div className="p-3 bg-primary/10 rounded-lg">
+                                        <div className="bg-primary/10 rounded-lg">
                                             <p className="text-sm font-medium text-primary">
                                                 {formatDistanceToNow(new Date(listingData.end_time), { addSuffix: true })}
                                             </p>
@@ -179,7 +188,7 @@ export default async function ListingDetailPage({
                             </CardContent>
                         </Card>
 
-                        {isActive && <BidForm listingId={listingData.id} currentPrice={listingData.current_price} onBidPlaced={() => { }} />}
+                        {isActiveListing && <BidForm listingId={listingData.id} currentPrice={listingData.current_price} />}
 
                         <BidHistory listingId={listingData.id} />
                     </div>

@@ -40,13 +40,13 @@ export default async function MyPurchasesPage() {
         <div className="container mx-auto px-4 py-8">
             <div className="mb-8">
                 <h1 className="text-4xl font-bold mb-2">My Purchases</h1>
-                <p className="text-gray-600">View your completed purchases</p>
+                <p className="text-white">View your completed purchases</p>
             </div>
 
             {!transactionsData || transactionsData.length === 0 ? (
                 <Card>
                     <CardContent className="pt-6 text-center">
-                        <p className="text-gray-600 mb-4">You haven't made any purchases yet.</p>
+                        <p className="text-white mb-4">You haven't made any purchases yet.</p>
                         <Link href="/listings">
                             <Button>Browse Auctions</Button>
                         </Link>

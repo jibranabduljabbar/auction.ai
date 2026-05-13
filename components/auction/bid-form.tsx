@@ -12,7 +12,7 @@ import { Gavel, TrendingUp } from 'lucide-react';
 interface BidFormProps {
     listingId: string;
     currentPrice: number;
-    onBidPlaced: () => void;
+    onBidPlaced?: () => void;
 }
 
 export function BidForm({ listingId, currentPrice, onBidPlaced }: BidFormProps) {
@@ -22,14 +22,34 @@ export function BidForm({ listingId, currentPrice, onBidPlaced }: BidFormProps) 
     const [user, setUser] = useState<any>(null);
     const supabase = createClient();
 
+    const [listingEnded, setListingEnded] = useState(false);
+
     useEffect(() => {
         const getUser = async () => {
             const { data: { user } } = await supabase.auth.getUser();
             setUser(user);
         };
         getUser();
-    }, [supabase]);
 
+        const checkListingStatus = async () => {
+            const { data: listing } = await supabase
+                .from('listings')
+                .select('status, end_time')
+                .eq('id', listingId)
+                .single();
+
+            if (listing) {
+                const listingData = listing as any;
+                const now = new Date();
+                const endTime = new Date(listingData.end_time);
+                if (listingData.status !== 'active' || endTime <= now) {
+                    setListingEnded(true);
+                }
+            }
+        };
+        checkListingStatus();
+    }, [supabase, listingId]);
+    
     useEffect(() => {
         const nextMinBid = calculateNextMinBid(currentPrice);
         setBidAmount((nextMinBid / 100).toFixed(2));
@@ -65,8 +85,10 @@ export function BidForm({ listingId, currentPrice, onBidPlaced }: BidFormProps) 
                 throw new Error('This auction is no longer active');
             }
 
-            if (new Date(listingData.end_time) <= new Date()) {
-                throw new Error('This auction has ended');
+            const endTime = new Date(listingData.end_time);
+            const now = new Date();
+            if (endTime <= now) {
+                throw new Error(`This auction ended on ${endTime.toLocaleString()}`);
             }
 
             if (listingData.seller_id === user.id) {
@@ -124,7 +146,10 @@ export function BidForm({ listingId, currentPrice, onBidPlaced }: BidFormProps) 
             }
 
             setBidAmount('');
-            onBidPlaced();
+            if (onBidPlaced) {
+                onBidPlaced();
+            }
+            window.location.reload();
         } catch (error: any) {
             setError(error.message || 'An error occurred');
         } finally {
@@ -132,14 +157,30 @@ export function BidForm({ listingId, currentPrice, onBidPlaced }: BidFormProps) 
         }
     };
 
-    if (!user) {
+    if (listingEnded) {
         return (
             <Card className="border-2">
                 <CardContent className="pt-6 text-center py-8">
                     <Gavel className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                     <p className="text-gray-600 dark:text-gray-400 font-medium">
+                        This auction has ended
+                    </p>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    if (!user) {
+        return (
+            <Card className="border-2">
+                <CardContent className="pt-6 text-center py-8">
+                    <Gavel className="h-12 w-12 text-white mx-auto mb-4" />
+                    <p className="text-gray-600 dark:text-gray-400 font-medium mb-4">
                         Please log in to place a bid
                     </p>
+                    <a href="/login" className="text-primary hover:underline font-semibold">
+                        Go to Login
+                    </a>
                 </CardContent>
             </Card>
         );
@@ -169,13 +210,14 @@ export function BidForm({ listingId, currentPrice, onBidPlaced }: BidFormProps) 
                             <span className="text-3xl font-bold text-primary">$</span>
                             <Input
                                 id="bidAmount"
+                                outlineBottom
                                 type="number"
                                 step="0.01"
                                 min={nextMinBid / 100}
                                 value={bidAmount}
                                 onChange={(e) => setBidAmount(e.target.value)}
                                 required
-                                className="text-2xl h-16 font-bold text-center"
+                                className="text-2xl h-16 font-bold text-center focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
                             />
                         </div>
                         <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
@@ -186,7 +228,7 @@ export function BidForm({ listingId, currentPrice, onBidPlaced }: BidFormProps) 
                         </div>
                     </div>
 
-                    <Button type="submit" className="w-full h-12 text-base font-semibold" size="lg" disabled={loading}>
+                    <Button type="submit" variant='outline' className="w-full cursor-pointer h-12 text-base font-semibold" size="lg" disabled={loading}>
                         {loading ? 'Placing Bid...' : 'Place Bid'}
                     </Button>
                 </form>

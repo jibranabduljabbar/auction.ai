@@ -36,7 +36,7 @@ export default async function MyListingsPage() {
             <div className="mb-8 flex justify-between items-center">
                 <div>
                     <h1 className="text-4xl font-bold mb-2">My Listings</h1>
-                    <p className="text-gray-600">Manage your auction listings</p>
+                    <p className="text-white">Manage your auction listings</p>
                 </div>
                 <Link href="/listings/create">
                     <Button>Create New Listing</Button>
@@ -46,7 +46,7 @@ export default async function MyListingsPage() {
             {!listingsData || listingsData.length === 0 ? (
                 <Card>
                     <CardContent className="pt-6 text-center">
-                        <p className="text-gray-600 mb-4">You haven't created any listings yet.</p>
+                        <p className="text-white mb-4">You haven't created any listings yet.</p>
                         <Link href="/listings/create">
                             <Button>Create Your First Listing</Button>
                         </Link>
@@ -74,11 +74,11 @@ export default async function MyListingsPage() {
                             <CardContent className="space-y-4">
                                 <div className="space-y-2">
                                     <div className="flex justify-between">
-                                        <span className="text-sm text-gray-600">Current Price</span>
+                                        <span className="text-sm text-white">Current Price</span>
                                         <span className="font-semibold">{formatCurrency(listing.current_price)}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-sm text-gray-600">Ends</span>
+                                        <span className="text-sm text-white">Ends</span>
                                         <span className="text-sm">
                                             {format(new Date(listing.end_time), 'MMM d, h:mm a')}
                                         </span>

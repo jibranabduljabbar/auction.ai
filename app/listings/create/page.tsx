@@ -222,7 +222,7 @@ export default function CreateListingPage() {
                                         value={formData.category}
                                         onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                                         required
-                                        className="h-12"
+                                        className="h-12 bg-[#1b2636]"
                                     >
                                         <option value="">Select a category</option>
                                         {CATEGORIES.map((cat) => (
@@ -243,7 +243,7 @@ export default function CreateListingPage() {
                                         value={formData.condition}
                                         onChange={(e) => setFormData({ ...formData, condition: e.target.value as any })}
                                         required
-                                        className="h-12"
+                                        className="h-12 bg-[#1b2636]"
                                     >
                                         <option value="new">New</option>
                                         <option value="used">Used</option>
